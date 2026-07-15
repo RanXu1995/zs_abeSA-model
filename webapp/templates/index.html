@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中山医院血管外科 - 人工智能平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f0fe 0%, #d4e4f7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+            padding: 50px 45px 40px;
+            margin-top: 10px;
+        }
+
+        /* ===== 轮播区 ===== */
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            background: #1a2a3a;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+        }
+        .carousel-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .carousel-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .carousel-dots span.active {
+            background: white;
+            border-color: white;
+            transform: scale(1.2);
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.20);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .carousel-arrow:hover {
+            background: rgba(255, 255, 255, 0.40);
+        }
+        .carousel-arrow.left {
+            left: 12px;
+        }
+        .carousel-arrow.right {
+            right: 12px;
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #f0f4f8;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex: 1;
+        }
+        .hospital-logo {
+            width: 212px;
+            height: 119.25px;
+            border-radius: 14px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f0f4f8;
+            display: block;
+        }
+        .header-text h1 {
+            font-size: 25.5px;
+            color: #1a3a5c;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+        .header-text .sub {
+            font-size: 14px;
+            color: #6a8aaa;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+        .lang-toggle {
+            display: flex;
+            gap: 4px;
+            background: #f0f4f8;
+            border-radius: 20px;
+            padding: 3px;
+            border: none;
+        }
+        .lang-toggle button {
+            padding: 5px 16px;
+            border: none;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: #6a8aaa;
+        }
+        .lang-toggle button.active {
+            background: white;
+            color: #1a3a5c;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .lang-toggle button:hover {
+            color: #1a3a5c;
+        }
+
+        .zh {
+            display: block;
+        }
+        .en {
+            display: none;
+        }
+        body.lang-en .zh {
+            display: none;
+        }
+        body.lang-en .en {
+            display: block;
+        }
+
+        .intro {
+            background: #f7faff;
+            border-radius: 16px;
+            padding: 22px 28px;
+            margin-bottom: 28px;
+            border-left: 4px solid #1a6a9a;
+        }
+        .intro h2 {
+            font-size: 17px;
+            color: #1a3a5c;
+            margin-bottom: 6px;
+        }
+        .intro p {
+            color: #4a6a8a;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .intro .highlight {
+            color: #1a6a9a;
+            font-weight: 600;
+        }
+
+        /* ===== 模型网格 ===== */
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-top: 6px;
+        }
+        .model-card {
+            background: #f9fbfd;
+            border-radius: 18px;
+            padding: 22px 18px 18px;
+            border: 2px solid #eef3f8;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: default;
+        }
+        .model-card.active-card {
+            cursor: pointer;
+        }
+        .model-card.active-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 35px rgba(26, 106, 154, 0.15);
+            border-color: #1a6a9a;
+        }
+        .model-card .icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 16px;
+            object-fit: cover;
+            margin: 0 auto 10px;
+            display: block;
+            background: #f0f4f8;
+            flex-shrink: 0;
+        }
+        .model-card .icon-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #1a6a9a, #01476F);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            margin: 0 auto 10px;
+            flex-shrink: 0;
+        }
+        .model-card .card-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a3a5c;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+        .model-card .card-desc {
+            font-size: 12px;
+            color: #6a8aaa;
+            line-height: 1.5;
+            flex: 1;
+            min-height: 50px;
+        }
+        .model-card .update-time {
+            font-size: 11px;
+            color: #8a9aaa;
+            margin-top: 6px;
+            font-style: italic;
+        }
+        .model-card .status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .status.active {
+            background: #e0f2e0;
+            color: #27ae60;
+        }
+        .status.coming {
+            background: #f0f0f0;
+            color: #8a9aaa;
+        }
+
+        .status-zh {
+            display: inline-block;
+        }
+        .status-en {
+            display: none;
+        }
+        body.lang-en .status-zh {
+            display: none;
+        }
+        body.lang-en .status-en {
+            display: inline-block;
+        }
+
+        .footer {
+            margin-top: 38px;
+            padding-top: 18px;
+            border-top: 1px solid #eef3f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #b0c4d9;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .footer .info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 13px;
+            color: #6a8aaa;
+            line-height: 1.6;
+        }
+        .footer .info a {
+            color: #1a6a9a;
+            text-decoration: none;
+        }
+        .footer .info a:hover {
+            text-decoration: underline;
+        }
+        .footer .version {
+            color: #8a9aaa;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .footer .zh {
+            display: block;
+        }
+        .footer .en {
+            display: none;
+        }
+        body.lang-en .footer .zh {
+            display: none;
+        }
+        body.lang-en .footer .en {
+            display: block;
+        }
+
+        @media (max-width: 992px) {
+            .model-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .carousel-wrapper {
+                height: 180px;
+            }
+            .hospital-logo {
+                width: 150px;
+                height: 84.38px;
+            }
+            .header-text h1 {
+                font-size: 22px;
+            }
+        }
+        @media (max-width: 700px) {
+            .container {
+                padding: 28px 18px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-left {
+                flex-wrap: wrap;
+            }
+            .header-text h1 {
+                font-size: 20px;
+            }
+            .header-right {
+                justify-content: space-between;
+            }
+            .hospital-logo {
+                width: 120px;
+                height: 67.5px;
+            }
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+            .carousel-wrapper {
+                height: 120px;
+            }
+            .carousel-arrow {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            .footer {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer .info {
+                align-items: center;
+            }
+        }
+        @media (max-width: 480px) {
+            .carousel-wrapper {
+                height: 90px;
+            }
+            .intro {
+                padding: 16px 14px;
+            }
+            .intro p {
+                font-size: 13px;
+            }
+            .hospital-logo {
+                width: 90px;
+                height: 50.62px;
+            }
+            .carousel-dots span {
+                width: 8px;
+                height: 8px;
+            }
+            .carousel-arrow {
+                width: 26px;
+                height: 26px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== 轮播区 ===== -->
+        <div class="carousel-wrapper" id="carouselWrapper">
+            <div class="carousel-track" id="carouselTrack">
+                <div class="carousel-slide">
+                    <img src="{{ url_for('static', filename='zs_hospital_1.jpeg') }}" alt="中山医院 1">
+                </div>
+                <div class="carousel-slide">
+                    <img src="{{ url_for('static', filename='zs_hospital_2.jpeg') }}" alt="中山医院 2">
+                </div>
+                <div class="carousel-slide">
+                    <img src="{{ url_for('static', filename='zs_hospital_3.jpeg') }}" alt="中山医院 3">
+                </div>
+                <div class="carousel-slide">
+                    <img src="{{ url_for('static', filename='zs_hospital_4.jpeg') }}" alt="中山医院 4">
+                </div>
+            </div>
+
+            <button class="carousel-arrow left" id="carouselPrev">‹</button>
+            <button class="carousel-arrow right" id="carouselNext">›</button>
+
+            <div class="carousel-dots" id="carouselDots">
+                <span class="active" data-index="0"></span>
+                <span data-index="1"></span>
+                <span data-index="2"></span>
+                <span data-index="3"></span>
+            </div>
+        </div>
+
+        <!-- ===== HEADER ===== -->
+        <div class="header">
+            <div class="header-left">
+                <img src="{{ url_for('static', filename='zs_logo.jpeg') }}" alt="中山医院" class="hospital-logo">
+                <div class="header-text">
+                    <h1>
+                        <span class="zh">中山医院血管外科 · 人工智能平台</span>
+                        <span class="en">ZS_Vascular Surgery Artificial Intelligence Platform</span>
+                    </h1>
+                    <div class="sub">
+                        <span class="zh">Zhongshan Hospital · Vascular Surgery</span>
+                        <span class="en">Vascular Surgery · Zhongshan Hospital, Fudan University</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="lang-toggle">
+                    <button class="active" id="langEn" onclick="setLang('en')">EN</button>
+                    <button id="langZh" onclick="setLang('zh')">中文</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== INTRO ===== -->
+        <div class="intro">
+            <h2>
+                <span class="zh">平台简介</span>
+                <span class="en">Platform Overview</span>
+            </h2>
+            <p>
+                <span class="zh">
+                    本平台集成血管外科各种疾病的临床应用模型，包括进展预测、风险分层、预后预测等，
+                    为临床决策提供数据支持。点击下方卡片进入相应预测工具。
+                    该平台由<strong class="highlight">复旦大学附属中山医院血管外科</strong>提供技术支持。
+                </span>
+                <span class="en">
+                    This platform integrates clinical application models for various vascular surgical diseases,
+                    including progression prediction, risk stratification, and prognosis forecasting,
+                    to support clinical decision-making. Click on a card below to access the corresponding prediction tool.
+                    This platform is technically supported by the <strong class="highlight">Vascular Surgery Department of Zhongshan Hospital, Fudan University</strong>.
+                </span>
+            </p>
+        </div>
+
+        <!-- ===== MODEL GRID ===== -->
+        <div class="model-grid">
+
+            <a href="{{ url_for('splenic_aneurysm') }}" class="model-card active-card">
+                <img src="{{ url_for('static', filename='zs_abeSA model.jpg') }}" alt="zs_abeSA model" class="icon">
+                <div class="card-name">
+                    <span class="en">zs_abeSA model</span>
+                    <span class="zh">迷走脾动脉瘤预测模型</span>
+                </div>
+                <div class="card-desc">
+                    <span class="en">Predicts splenic artery aneurysm risk based on 6 morphological parameters</span>
+                    <span class="zh">基于6个形态学参数预测脾动脉瘤发生风险及部位</span>
+                </div>
+                <div class="update-time">
+                    <span class="en">Last updated: 2026/7/13</span>
+                    <span class="zh">最近更新：2026/7/13</span>
+                </div>
+                <span class="status active">
+                    <span class="status-en">✅ Active</span>
+                    <span class="status-zh">✅ 已上线</span>
+                </span>
+            </a>
+
+            <a href="#" class="model-card" onclick="return false;">
+                <img src="{{ url_for('static', filename='zs_SMAD model.jpg') }}" alt="zs_SMAD model" class="icon">
+                <div class="card-name">
+                    <span class="en">zs_SMAD model</span>
+                    <span class="zh">肠系膜上动脉夹层模型</span>
+                </div>
+                <div class="card-desc">
+                    <span class="en">Detects SMAD via non-contrast CT, multimodal risk stratification</span>
+                    <span class="zh">通过非增强CT发现肠系膜上动脉夹层，多模态风险分层</span>
+                </div>
+                <span class="status coming">
+                    <span class="status-en">⏳ Coming Soon</span>
+                    <span class="status-zh">⏳ 即将上线</span>
+                </span>
+            </a>
+
+            <a href="#" class="model-card" onclick="return false;">
+                <div class="icon-placeholder">🫀</div>
+                <div class="card-name">
+                    <span class="en">AAA Prediction</span>
+                    <span class="zh">腹主动脉瘤预测</span>
+                </div>
+                <div class="card-desc">
+                    <span class="en">Predicts abdominal aortic aneurysm risk</span>
+                    <span class="zh">基于形态学参数预测腹主动脉瘤发生风险</span>
+                </div>
+                <span class="status coming">
+                    <span class="status-en">⏳ Coming Soon</span>
+                    <span class="status-zh">⏳ 即将上线</span>
+                </span>
+            </a>
+
+            <a href="#" class="model-card" onclick="return false;">
+                <div class="icon-placeholder">📈</div>
+                <div class="card-name">
+                    <span class="en">More Models</span>
+                    <span class="zh">更多模型开发中</span>
+                </div>
+                <div class="card-desc">
+                    <span class="en">Additional vascular disease prediction models in development</span>
+                    <span class="zh">更多血管外科疾病预测模型持续开发</span>
+                </div>
+                <span class="status coming">
+                    <span class="status-en">⏳ Coming Soon</span>
+                    <span class="status-zh">⏳ 即将上线</span>
+                </span>
+            </a>
+
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="footer">
+            <div class="info">
+                <span>
+                    <span class="zh">🏥 复旦大学附属中山医院 · 血管外科</span>
+                    <span class="en">🏥 Vascular Surgery · Zhongshan Hospital, Fudan University</span>
+                </span>
+                <span>
+                    <span class="zh">📍 上海市徐汇区枫林路180号</span>
+                    <span class="en">📍 180 Fenglin Road, Xuhui District, Shanghai, China</span>
+                </span>
+                <span>
+                    <span class="zh">📞 19955395084</span>
+                    <span class="en">📞 +86 19955395084</span>
+                </span>
+                <span>
+                    <span class="zh">✉️ <a href="mailto:recklu@sjtu.edu.cn">recklu@sjtu.edu.cn</a></span>
+                    <span class="en">✉️ <a href="mailto:recklu@sjtu.edu.cn">recklu@sjtu.edu.cn</a></span>
+                </span>
+            </div>
+            <div class="version">
+                <span class="zh">仅供科研使用</span>
+                <span class="en">For Research Use Only</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function setLang(lang) {
+            document.body.classList.remove('lang-en', 'lang-zh');
+            document.body.classList.add('lang-' + lang);
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+            document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+        }
+        setLang('en');
+
+        // ===== 轮播控制 =====
+        const track = document.getElementById('carouselTrack');
+        const dots = document.querySelectorAll('#carouselDots span');
+        const prevBtn = document.getElementById('carouselPrev');
+        const nextBtn = document.getElementById('carouselNext');
+        let currentIndex = 0;
+        const totalSlides = 4;
+        let autoPlayInterval = null;
+
+        function goToSlide(index) {
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+            currentIndex = index;
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentIndex);
+            });
+        }
+
+        function nextSlide() {
+            goToSlide(currentIndex + 1);
+        }
+
+        function prevSlide() {
+            goToSlide(currentIndex - 1);
+        }
+
+        function startAutoPlay() {
+            if (autoPlayInterval) clearInterval(autoPlayInterval);
+            autoPlayInterval = setInterval(nextSlide, 3000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+            }
+        }
+
+        nextBtn.addEventListener('click', () => { stopAutoPlay();
+            nextSlide();
+            startAutoPlay(); });
+        prevBtn.addEventListener('click', () => { stopAutoPlay();
+            prevSlide();
+            startAutoPlay(); });
+
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const index = parseInt(dot.dataset.index);
+                stopAutoPlay();
+                goToSlide(index);
+                startAutoPlay();
+            });
+        });
+
+        const wrapper = document.getElementById('carouselWrapper');
+        wrapper.addEventListener('mouseenter', stopAutoPlay);
+        wrapper.addEventListener('mouseleave', startAutoPlay);
+
+        goToSlide(0);
+        startAutoPlay();
+    </script>
+
+</body>
+</html>
